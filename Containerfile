@@ -50,11 +50,13 @@ RUN /usr/sbin/usermod -l $USER $OLDUSER \
  && printf '%s:%s\n' "$USER" "$PASSWORD" | /usr/sbin/chpasswd
 
 # ╭――――――――――――――――――――╮
-# │ VERSION            │
+# │ CONTRACT           │
 # ╰――――――――――――――――――――╯
-# Provides /usr/bin/container-version — returns the installed OpenJDK version.
+# /usr/bin/container-test  — inherited from gautada/debian (symlink to container-health)
+# /usr/bin/container-version — returns the installed OpenJDK version
 COPY usr/bin/container-version /usr/bin/container-version
-RUN chmod +x /usr/bin/container-version
+RUN chmod +x /usr/bin/container-version \
+ && test -x /usr/bin/container-test
 
 # ╭――――――――――――――――――――╮
 # │ HEALTH             │
