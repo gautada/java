@@ -18,6 +18,10 @@ LABEL org.opencontainers.image.license="Upstream"
 # Install OpenJDK from the official publication point (jdk.java.net).
 # Multi-arch: downloads the correct tarball for amd64 or arm64.
 # https://jdk.java.net/27/
+# The base image sets USER to debian (non-root); switch to root for
+# package installation, then back to the renamed user at the end.
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /opt
 ARG TARGETARCH
 ARG JDK_VERSION=27.0.1.1
@@ -28,9 +32,15 @@ RUN case "${TARGETARCH}" in \
       arm64) JAVA_ARCH="aarch64" ;; \
       *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
- && curl -fsSL \
-      "https://download.java.net/java/GA/jdk${JDK_VERSION}/${JDK_HASH}/${JDK_BUILD}/GPL/openjdk-${JDK_VERSION}_linux-${JAVA_ARCH}_bin.tar.gz" \
-      -o jdk.tgz \
+ && JDK_URL="https://download.java.net/java/GA/jdk${JDK_VERSION}/${JDK_HASH}/${JDK_BUILD}/GPL/openjdk-${JDK_VERSION}_linux-${JAVA_ARCH}_bin.tar.gz" \
+ && echo "JDK download URL: ${JDK_URL}" \
+ && HTTP_CODE=$(curl -sI -o /dev/null -w "%{http_code}" "${JDK_URL}") \
+ && if [ "${HTTP_CODE}" != "200" ]; then \
+      echo "ERROR: JDK URL returned HTTP ${HTTP_CODE} — check JDK_VERSION, JDK_HASH, and JDK_BUILD ARGs" >&2; \
+      echo "  URL: ${JDK_URL}" >&2; \
+      exit 1; \
+    fi \
+ && curl -fsSL "${JDK_URL}" -o jdk.tgz \
  && tar -xzf jdk.tgz \
  && mv jdk-* jdk \
  && rm jdk.tgz \
@@ -77,3 +87,4 @@ COPY etc/services.d/java/run /etc/services.d/java/run
 RUN chmod +x /etc/services.d/java/run
 
 WORKDIR /home/${USER}
+USER ${USER}
