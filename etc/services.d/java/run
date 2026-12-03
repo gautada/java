@@ -5,8 +5,12 @@
 set -e
 echo "Java base container running"
 
-SLICE_USER=$(id -nu 1000)
+# Resolve the container user by UID; fall back to passwd lookup if
+# the UID doesn't map (e.g. podman rootless with UID remapping).
+SLICE_USER=$(id -nu 1000 2>/dev/null) \
+  || SLICE_USER=$(getent passwd 1000 2>/dev/null | cut -d: -f1) \
+  || SLICE_USER="duke"
 HOME="/home/${SLICE_USER}"
 export HOME
 
- exec s6-setuidgid "${SLICE_USER}" /usr/bin/sleep infinity
+exec s6-setuidgid "${SLICE_USER}" /usr/bin/sleep infinity
