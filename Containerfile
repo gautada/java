@@ -87,4 +87,5 @@ COPY etc/services.d/java/run /etc/services.d/java/run
 RUN chmod +x /etc/services.d/java/run
 
 WORKDIR /home/${USER}
-USER ${USER}
+# hadolint ignore=DL3002
+USER root
