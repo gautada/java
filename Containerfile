@@ -21,6 +21,10 @@ LABEL org.opencontainers.image.license="Upstream"
 # The base image sets USER to debian (non-root); switch to root for
 # package installation, then back to the renamed user at the end.
 USER root
+RUN apt-get update \
+ && apt-get upgrade --yes \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /opt
 ARG TARGETARCH
