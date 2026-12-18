@@ -1,4 +1,4 @@
-ARG DEBIAN_VERSION=13.7
+ARG DEBIAN_VERSION=13.8
 FROM docker.io/gautada/debian:${DEBIAN_VERSION} AS container
 
 ARG IMAGE_NAME=java
@@ -91,5 +91,4 @@ COPY etc/services.d/java/run /etc/services.d/java/run
 RUN chmod +x /etc/services.d/java/run
 
 WORKDIR /home/${USER}
-# hadolint ignore=DL3002
-USER root
+USER $USER
